@@ -100,8 +100,13 @@ a { color: inherit; }
 .property-grid { display: grid; gap: 1.5rem 1.25rem; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .property-card { position: relative; text-decoration: none; color: inherit; display: block; }
 .card-gallery { position: relative; aspect-ratio: 1 / 0.95; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
-.card-gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
-.card-gallery img.show { opacity: 1; }
+/* Photos sit side by side and snap one at a time, so a finger can swipe them. */
+.gallery-track {
+    position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+.gallery-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; scroll-snap-stop: always; }
 .gallery-nav {
     position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0;
     background: rgba(255,255,255,.9); display: none; place-items: center; z-index: 2; font-size: .8rem;
@@ -142,6 +147,10 @@ a { color: inherit; }
 .photo-mosaic img { width: 100%; height: 100%; object-fit: cover; }
 .photo-mosaic .main { grid-row: 1 / span 2; }
 .photo-mosaic.single { grid-template-columns: 1fr; grid-template-rows: 420px; }
+/* Wide screens show the first three photos. Phones swipe through all of them (see Responsive). */
+.photo-mosaic img:nth-child(n+4) { display: none; }
+.mosaic-wrap { position: relative; }
+.mosaic-wrap .mosaic-count { display: none; }
 .amenity { display: flex; align-items: center; gap: .75rem; padding: .45rem 0; }
 .amenity i { font-size: 1.2rem; width: 1.5rem; text-align: center; }
 .booking-card { position: sticky; top: 100px; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
@@ -273,7 +282,12 @@ a { color: inherit; }
     .dash-content { padding: 1rem; }
     .inbox { grid-template-columns: 1fr; }
     .inbox-list { max-height: 260px; border-right: 0; border-bottom: 1px solid var(--line); }
-    .photo-mosaic { grid-template-columns: 1fr; grid-template-rows: 260px; }
-    .photo-mosaic img:not(.main) { display: none; }
+    .photo-mosaic {
+        display: flex; gap: 0; height: 260px; overflow-x: auto; scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain; scrollbar-width: none;
+    }
+    .photo-mosaic::-webkit-scrollbar { display: none; }
+    .photo-mosaic img, .photo-mosaic img:nth-child(n+4) { display: block; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .mosaic-wrap .mosaic-count { display: block; }
     .booking-card { position: static; }
 }

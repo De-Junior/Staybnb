@@ -20,9 +20,14 @@
             {
                 <div class="w-100 h-100 d-grid place-items-center text-muted"><i class="bi bi-image fs-1 m-auto"></i></div>
             }
-            @foreach (var url in Model.ImageUrls)
+            else
             {
-                <img src="@url" alt="@Model.Title" loading="lazy" />
+                <div class="gallery-track">
+                    @foreach (var url in Model.ImageUrls)
+                    {
+                        <img src="@url" alt="@Model.Title" loading="lazy" />
+                    }
+                </div>
             }
             @if (Model.ImageUrls.Count > 1)
             {

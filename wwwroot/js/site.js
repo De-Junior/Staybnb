@@ -5,19 +5,36 @@
     document.querySelectorAll("[data-toggle-sidebar]").forEach(btn =>
         btn.addEventListener("click", () => document.getElementById("sidebar")?.classList.toggle("open")));
 
-    // Property card image galleries
+    // Which photo of a horizontally scrolling strip is in view
+    const photoInView = strip => Math.round(strip.scrollLeft / strip.clientWidth);
+
+    // Property card image galleries: swipe on touch screens, arrows with a mouse
     document.querySelectorAll("[data-gallery]").forEach(gallery => {
-        const images = gallery.querySelectorAll("img");
+        const track = gallery.querySelector(".gallery-track");
+        if (!track) return;
+        const count = track.children.length;
         const dots = gallery.querySelectorAll(".gallery-dots span");
         let index = 0;
-        const show = i => {
-            index = (i + images.length) % images.length;
-            images.forEach((img, n) => img.classList.toggle("show", n === index));
+        const mark = i => {
+            index = i;
             dots.forEach((d, n) => d.classList.toggle("on", n === index));
         };
-        gallery.querySelector(".prev")?.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); show(index - 1); });
-        gallery.querySelector(".next")?.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); show(index + 1); });
-        show(0);
+        const go = i => {
+            const target = (i + count) % count;
+            track.scrollTo({ left: target * track.clientWidth, behavior: "smooth" });
+        };
+        track.addEventListener("scroll", () => mark(photoInView(track)), { passive: true });
+        gallery.querySelector(".prev")?.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(index - 1); });
+        gallery.querySelector(".next")?.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); go(index + 1); });
+        mark(0);
+    });
+
+    // Listing page photos: keep the "2 / 5" counter in step with the swipe
+    document.querySelectorAll(".mosaic-wrap").forEach(wrap => {
+        const strip = wrap.querySelector(".photo-mosaic");
+        const current = wrap.querySelector("[data-current]");
+        if (!current) return;
+        strip.addEventListener("scroll", () => current.textContent = photoInView(strip) + 1, { passive: true });
     });
 
     // Booking widget: live price preview (server recalculates on submit)

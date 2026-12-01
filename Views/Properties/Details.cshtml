@@ -28,11 +28,17 @@
 
 @if (images.Count > 0)
 {
-    <div class="photo-mosaic @(images.Count == 1 ? "single" : "") mb-4">
-        <img class="main" src="@images[0].ImageUrl" alt="@p.Title" />
-        @foreach (var img in images.Skip(1).Take(2))
+    <div class="mosaic-wrap mb-4">
+        <div class="photo-mosaic @(images.Count == 1 ? "single" : "")">
+            <img class="main" src="@images[0].ImageUrl" alt="@p.Title" />
+            @foreach (var img in images.Skip(1))
+            {
+                <img src="@img.ImageUrl" alt="@p.Title" loading="lazy" />
+            }
+        </div>
+        @if (images.Count > 1)
         {
-            <img src="@img.ImageUrl" alt="@p.Title" />
+            <span class="photo-count mosaic-count"><span data-current>1</span> / @images.Count</span>
         }
     </div>
 }
